@@ -1,0 +1,18 @@
+{
+  "name": "Vento ao Vivo · Ponta Verde",
+  "short_name": "Vento ao Vivo",
+  "description": "Vento ao vivo, maré e sol no Farol da Ponta Verde, Maceió.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a4d5c",
+  "theme_color": "#0a4d5c",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
