@@ -1,7 +1,7 @@
 // Vento ao Vivo: guarda só os arquivos do próprio app.
 // Página: rede primeiro (sempre a versão nova), cache se estiver sem internet.
 // Windguru e Open-Meteo não passam por aqui.
-const CACHE = 'aovivo-v2';
+const CACHE = 'aovivo-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192x192.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('aovivo-') && k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
