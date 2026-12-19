@@ -38,10 +38,22 @@ jobs:
             jq -c '{error, message}' raw.json 2>/dev/null || true
             exit 1
           fi
-          jq '{fonte: "Windguru · estação 15572 · Farol da Ponta Verde, Maceió",
+          # últimas 3 h em passos de 10 min (6 por hora); se falhar, publica só o atual
+          from=$(date -u -d '-190 minutes' +%Y-%m-%dT%H:%M:00Z)
+          hcode=$(curl -s -m 20 -o hist.json -w '%{http_code}' \
+            -H "Authorization: Bearer $WG_KEY" \
+            "https://api.windguru.cz/v1/stations/15572/data?from=${from}&step=10m&vars=wind_avg,wind_max,wind_direction")
+          if [ "$hcode" = "200" ] && jq -e '.time and .data' hist.json >/dev/null 2>&1; then
+            jq -c '{passo: .step, time: .time, wind_avg: .data.wind_avg, wind_max: .data.wind_max, wind_direction: .data.wind_direction}' hist.json > h.json
+          else
+            echo "::warning::Histórico do Windguru respondeu HTTP $hcode"
+            echo 'null' > h.json
+          fi
+          jq --slurpfile h h.json '{fonte: "Windguru · estação 15572 · Farol da Ponta Verde, Maceió",
                lido_em: (now | todate),
-               atual: .current}' raw.json > vento.json
-          rm raw.json
+               atual: .current,
+               historico: $h[0]}' raw.json > vento.json
+          rm -f raw.json hist.json h.json
           cat vento.json
 
       - name: Publicar vento.json no ramo dados
