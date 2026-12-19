@@ -1,0 +1,59 @@
+# Vento ao Vivo: lê a estação Windguru 15572 (Farol da Ponta Verde) a cada ~10 min
+# e publica vento.json, sem a chave, no ramo "dados":
+#   https://raw.githubusercontent.com/VentoMaceio/aovivo/dados/vento.json
+# A chave da estação fica só no segredo WG_KEY do repositório (Settings > Secrets and variables > Actions).
+name: Vento da estação
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vento
+  cancel-in-progress: true
+
+jobs:
+  vento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ler a estação 15572
+        env:
+          WG_KEY: ${{ secrets.WG_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WG_KEY:-}" ]; then
+            echo "::notice::Segredo WG_KEY ainda não configurado. Nada a fazer."
+            exit 0
+          fi
+          code=$(curl -s -m 20 -o raw.json -w '%{http_code}' \
+            -H "Authorization: Bearer $WG_KEY" \
+            "https://api.windguru.cz/v1/stations/15572/current?avg=0")
+          if [ "$code" != "200" ]; then
+            echo "::error::Windguru respondeu HTTP $code"
+            jq -c '{error, message}' raw.json 2>/dev/null || true
+            exit 1
+          fi
+          jq '{fonte: "Windguru · estação 15572 · Farol da Ponta Verde, Maceió",
+               lido_em: (now | todate),
+               atual: .current}' raw.json > vento.json
+          rm raw.json
+          cat vento.json
+
+      - name: Publicar vento.json no ramo dados
+        if: ${{ hashFiles('vento.json') != '' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir pub && mv vento.json pub/ && cd pub
+          git init -q -b dados
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add vento.json
+          git commit -qm "vento $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dados
