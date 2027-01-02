@@ -1,0 +1,33 @@
+{
+  "fonte": "Windguru · estação 15572 · Farol da Ponta Verde, Maceió",
+  "lido_em": "2027-01-02T10:38:46Z",
+  "atual": {
+    "station_id": 15572,
+    "time": "2026-12-29T06:26:35Z",
+    "age_s": 360730,
+    "avg_min": 0,
+    "units": {
+      "wind": "kt",
+      "temp": "C",
+      "pressure": "hPa",
+      "rh": "%",
+      "precip": "mm",
+      "solar": "W/m2"
+    },
+    "data": {
+      "wind_avg": 13.19,
+      "wind_max": 14.94,
+      "wind_direction": 93,
+      "temperature": 27.8,
+      "mslp": 1014.1,
+      "rh": 79
+    }
+  },
+  "historico": {
+    "passo": "10m",
+    "time": [],
+    "wind_avg": null,
+    "wind_max": null,
+    "wind_direction": null
+  }
+}
